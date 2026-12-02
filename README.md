@@ -1,9 +1,8 @@
-GeoStrike — DOGFIGHT
+DCS but in GeoFs — DOGFIGHT
 Version: 6.8.0
 Type: GeoFS userscript
-Author: GeoStrike workbench
 
-GeoStrike adds an on-demand combat and mission sandbox to GeoFS. It features AI F-16 opponents, a simulated flight-energy model, weapon and countermeasure systems, a moving ground convoy, optional friendly wingmen, and custom tactical displays.
+This mod adds an on-demand combat and mission sandbox to GeoFS. It features AI F-16 opponents, a simulated flight-energy model, weapon and countermeasure systems, a moving ground convoy, optional friendly wingmen, and custom tactical displays.
 Features
 Air combat
 - Spawn AI F-16 bandits on demand for head-on engagements.
