@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GeoStrike — DOGFIGHT
 // @namespace    geofs.strike.dogfight
-// @version      6.8.0
+// @version      6.8.1
 // @description  On-demand F-16 dogfights with a real energy and stall model, plus a moving enemy convoy to strafe.
 // @author       GeoStrike workbench
 // @match        *://*.geo-fs.com/*
@@ -38,7 +38,7 @@
   fully loaded in a WebGL-capable browser.
 
   Controls: U cycles rockets / AIM-9, L fires the selected weapon, shift+U
-  rearms, / held gun, Q flares, M MFD mode, S lock the pod, D next target.
+  rearms, T held gun, Q flares, M MFD mode, S lock the pod, D next target.
 
   Keep @grant none: the script needs GeoFS's own page objects.
 */
@@ -1068,21 +1068,39 @@
       return range;
     }
 
-    function draw(ctx, alpha) {
+    function draw(ctx, alpha, w, h) {
       var frame = state.weaponFrame;
       if (!frame || !state.projector) return;
       var left = [], right = [], halfSpan = CONFIG.gunTargetSpan * 0.5;
+      /* A collimated sight: the rails bend and slide with the aircraft but keep
+         one fixed length on the glass, so they never stretch down the screen
+         (and the far samples are never projected at all). */
+      var limit = Math.max(56, Math.min(w || 900, h || 900) * 0.16);
+      var arc = 0, lastL = null, lastR = null, steps = 16;
       ctx.save();
       ctx.strokeStyle = ctx.fillStyle = 'rgba(126,255,170,' + alpha.toFixed(2) + ')';
       ctx.lineWidth = 1.3;
       ctx.lineJoin = 'round';
-      for (var i = 0; i <= 24; i++) {
-        var range = near + (far - near) * i / 24;
+      for (var i = 0; i <= steps; i++) {
+        var range = near + (far - near) * i / steps;
         var p = bulletAt(range / CONFIG.gunSpeed);
         var l = p && project(add(p, mul(frame.right, -halfSpan)));
         var r = p && project(add(p, mul(frame.right, halfSpan)));
-        if (!l || !r) { rail(ctx, left); rail(ctx, right); left = []; right = []; continue; }
+        if (!l || !r) break;
+        if (lastL) {
+          var dl = Math.sqrt((l.x - lastL.x) * (l.x - lastL.x) + (l.y - lastL.y) * (l.y - lastL.y));
+          var dr = Math.sqrt((r.x - lastR.x) * (r.x - lastR.x) + (r.y - lastR.y) * (r.y - lastR.y));
+          var seg = Math.max(dl, dr);
+          if (arc + seg > limit) {
+            var t = seg > 0.001 ? Math.max(0, Math.min(1, (limit - arc) / seg)) : 0;
+            left.push({ x: lastL.x + (l.x - lastL.x) * t, y: lastL.y + (l.y - lastL.y) * t });
+            right.push({ x: lastR.x + (r.x - lastR.x) * t, y: lastR.y + (r.y - lastR.y) * t });
+            break;
+          }
+          arc += seg;
+        }
         left.push(l); right.push(r);
+        lastL = l; lastR = r;
       }
       rail(ctx, left); rail(ctx, right);
 
@@ -4260,7 +4278,7 @@ function makeRotaryAudio(c, destination) {
       '<div class="row"><select id="sam-sp-n" title="How many bandits">' + counts + '</select><button id="sam-spawn">SPAWN</button></div>' +
       '<div class="full"><button id="sam-reset">RESET EVERYTHING</button></div>' +
       '<div class="comms" id="sam-comms"></div>' +
-      '<div class="hint">U weapon · L fire · Q flares · ⇧U rearm · / gun · M MFD · S lock · D next</div>' +
+      '<div class="hint">U weapon · L fire · Q flares · ⇧U rearm · T gun · M MFD · S lock · D next</div>' +
       '<div class="diag" id="sam-diag">starting…</div>';
     stack.appendChild(box);
 
@@ -5361,7 +5379,7 @@ function makeRotaryAudio(c, destination) {
         if (event.shiftKey) reloadWeapon();
         else selectWeapon(state.weapon === 'AIM9' ? 'ROCKETS' : 'AIM9');
       }
-      else if (key === '/') { event.preventDefault(); state.gunHeld = true; }
+      else if (key === 't') { event.preventDefault(); state.gunHeld = true; }
       else if (key === 'm') { event.preventDefault(); MFD.press('mode'); }
       else if (key === 's') { event.preventDefault(); MFD.lockNearest(); }
       else if (key === 'd') { event.preventDefault(); MFD.press('next'); }
@@ -5369,7 +5387,7 @@ function makeRotaryAudio(c, destination) {
 
     window.addEventListener('keyup', function (event) {
       var up = String(event.key || '').toLowerCase();
-      if (up === '/') state.gunHeld = false;
+      if (up === 't') state.gunHeld = false;
     });
 
     window.addEventListener('blur', function () {
@@ -5393,7 +5411,7 @@ function makeRotaryAudio(c, destination) {
           projector: state.projector ? state.projector.kind : null,
           aircraft: readPlayer(),
           paused: state.paused,
-          version: '6.8.0',
+          version: '6.8.1',
           weather: state.weather,
           coordinates: 'WGS84',
           airframeDown: !!state.down,
