@@ -1,113 +1,117 @@
-DCS but in GeoFs — DOGFIGHT
-Version: 6.8.0
+DCS but in GeoFS — DOGFIGHT
+Version: 6.8.1
+Project: DCS but in GeoFS
 Type: GeoFS userscript
 
-This mod adds an on-demand combat and mission sandbox to GeoFS. It features AI F-16 opponents, a simulated flight-energy model, weapon and countermeasure systems, a moving ground convoy, optional friendly wingmen, and custom tactical displays.
+DCS but in GeoFS adds an on-demand air-combat sandbox to GeoFS. Spawn AI F-16 opponents, bring in Navy F/A-18 wingmen, take on a moving ground convoy, and use the custom HUD, multifunction display, weapons, and visual effects.
 Features
-Air combat
-- Spawn AI F-16 bandits on demand for head-on engagements.
-- AI aircraft use an energy-based flight model with lift-limited G, induced drag, gravity effects, and stall/recovery behavior.
-- Opponents use changing engagement tactics, including extensions, yo-yos, vertical maneuvers, and defensive breaks.
-- Up to 7 bandits are supported by the script's configured maximum.
-Weapons and countermeasures
-- Switch between rockets and AIM-9 missiles.
-- Fire the selected weapon and hold the gun control for sustained gunfire.
-- Use flares to attempt to decoy incoming heat-seeking missiles.
-- Bandit aircraft can also deploy flares.
-- Rearm the player's rockets, AIM-9s, and flares.
-Ground convoy
-- Includes a moving ground convoy made up of seven vehicles and eight dismounts.
-- Ground units are represented in the tactical display and can be engaged during a sortie.
+AI air combat
+- Spawn F-16 bandits head-on, ahead of your aircraft.
+- Start dogfight missions with up to seven bandits.
+- AI flight behavior includes energy management, lift-limited G, induced drag, gravity effects, and stall/recovery behavior.
+- Bandits use one-circle and two-circle fighting, vertical maneuvers, yo-yos, extensions when low on energy, and defensive reactions to incoming threats.
+- Bandits can launch AIM-9s and deploy flares when threatened.
 Friendly aircraft
-- Spawn Navy F/A-18 wingmen to join the flight.
-- The script supports up to three wingmen.
-Displays and effects
-- Custom GeoStrike HUD and on-screen status panels.
-- A movable MFD with radar and targeting-pod-style display modes.
-- Radar warning receiver (RWR) contacts and threat indications.
-- Gun-funnel sight symbology.
-- Visual effects for smoke, flares, weapon trails, impacts, and explosions.
-- Audio callouts and warning sounds.
-- A separate fight recorder that can replay the engagement alongside GeoFS replay.
-Mission and diagnostics tools
-- Includes a mission interface and a spawner/status interface.
-- Exposes a geoStrike object in the browser console for spawning aircraft, resetting the scenario, accessing mission/MFD systems, and checking diagnostics.
-Note: The SAM battery network and its radar-guided launch system are not part of this version. Countermeasure flares remain included.
+- Spawn up to three Navy F/A-18 wingmen.
+- Wingmen can support the engagement with guns and rockets.
+Ground convoy
+- Spawn a moving convoy of seven vehicles and eight dismounts.
+- Vehicle types include technicals, a van, an APC, a truck, a gun truck, and a fuel tanker.
+- Some ground units can fire back.
+- Track vehicle-destruction progress through the convoy mission.
+Weapons and countermeasures
+- Gun simulation with a custom F-16 EEGS-inspired gun funnel.
+- Selectable rockets and AIM-9 missiles.
+- Player and AI flares.
+- Reload support for rockets, AIM-9s, and flares.
+- Missile, rocket, gunfire, impact, smoke, flare, and explosion effects.
+- Weapon and threat audio callouts.
+Displays and interface
+- Custom HUD overlay and status panels.
+- Multifunction display with RDR and TGP-style modes, target selection, lock, and zoom.
+- Radar Warning Receiver-style threat display.
+- Mission panel with objective, progress, and target bearing/range.
+- Spawner/status interface and in-game callouts.
+- Fight replay support integrated with GeoFS replay.
+Note: The SAM battery network and radar-guided SAM launches are not included in this version. Countermeasure flares remain part of the air-combat system.
 
 Installation
-GeoStrike must run in the GeoFS page context because it reads GeoFS and Cesium page objects.
-Option 1: Userscript manager
-1. Install a userscript manager that supports page-context execution, such as Tampermonkey.
+Userscript manager
+1. Install a userscript manager such as Tampermonkey.
 2. Create a new userscript.
-3. Paste the entire GeoStrike script into the editor.
-4. Save the script and make sure it is enabled.
-5. Open GeoFS in a WebGL-capable browser and allow the simulator to finish loading.
-6. The GeoStrike panels should appear when the script boots.
-If your userscript manager offers an execution-context setting, use page context / raw page execution. The script metadata uses @grant none, @inject-into page, and @sandbox raw.
-Option 2: Browser developer console
-1. Open GeoFS and wait until the simulator has fully loaded.
-2. Open the browser's developer tools and select the Console.
-3. Paste the complete script and run it.
-The developer-console method is temporary: the script will need to be run again after a page reload.
+3. Replace its contents with the entire DCS but in GeoFS script.
+4. Save the script.
+5. Open GeoFS and allow the simulator to finish loading.
+The script requires page-context execution because it reads GeoFS's own page objects. Keep @grant none unchanged.
+Developer console
+For temporary testing, paste the complete script into the GeoFS page's developer console after GeoFS has fully loaded.
 Keyboard controls
-Controls are handled by the page while GeoStrike is active. Key presses are ignored when typing in an input, textarea, or select field.
 Key	Action
-U	Toggle weapon selection between rockets and AIM-9
-Shift + U	Rearm rockets, AIM-9s, and flares
+U	Switch between rockets and AIM-9
+Shift + U	Reload rockets, AIM-9s, and flares
 L	Fire the currently selected weapon
-/ (hold)	Fire the gun; release the key to stop
+T (hold)	Fire the gun; release to stop
 Q	Dispense a burst of flares
-M	Change the MFD display mode
-S	Lock the nearest eligible contact with the MFD/pod
-D	Cycle to the next target
+M	Cycle the MFD mode
+S	Lock the nearest eligible MFD/pod contact
+D	Select the next MFD target
 
 
-The script also clears the held-gun state when the browser window loses focus.
+Keyboard commands are ignored while typing in an input, textarea, or select field. Releasing the gun key or switching away from the browser clears the held-gun state.
+In-game panels
+Missions
+- Dogfight: Select one to seven F-16s and start a DCA Sweep objective.
+- Spawn: Select one to three Navy wingmen and add them to your side.
+- Convoy: Spawn the moving convoy and start a Convoy Interdiction objective.
+- Abort: End the active mission.
+- The panel displays the mission name, objective, progress, and target bearing/range.
+MFD
+The MFD can be changed between RDR and TGP display modes. Its on-screen controls provide target lock, target selection, and zoom. The M, S, and D keys provide quick access to mode, lock, and next-target actions.
 Console API
-After successful startup, GeoStrike exposes window.geoStrike (available as geoStrike in the page console).
-Command	Description
-geoStrike.state	Read the live internal state object
-geoStrike.config	Read the configuration values
-geoStrike.spawn(n)	Spawn n AI bandits
-geoStrike.wingman()	Spawn a friendly wingman
-geoStrike.convoy	Access the convoy system
-geoStrike.missions	Access the mission system
-geoStrike.mfd	Access the MFD system
-geoStrike.rockets()	Fire rockets directly
-geoStrike.reset()	Reset the current scenario
-geoStrike.diagnostics()	Return a status report about GeoFS, Cesium, the aircraft, AI, effects, and mounted UI
+After the script loads, the following object is exposed:
+window.geoStrike
+Member	Description
+geoStrike.state	Current simulation state
+geoStrike.config	Runtime configuration values
+geoStrike.spawn(n)	Spawn n F-16 bandits
+geoStrike.wingman()	Spawn one Navy F/A-18 wingman
+geoStrike.convoy	Convoy controls and status methods
+geoStrike.missions	Mission controls and current mission
+geoStrike.mfd	MFD controls and status
+geoStrike.rockets()	Fire the rocket salvo
+geoStrike.reset()	Reset the simulation state
+geoStrike.diagnostics()	Return a diagnostic status object
 
 
-Example:
+For a quick status report, run:
 geoStrike.diagnostics()
-The diagnostics report includes the script version, GeoFS/Cesium availability, projector status, player aircraft position, pause state, bandit and wingman status, active effects, and whether the overlay/HUD are mounted.
+The diagnostic report includes GeoFS/Cesium availability, aircraft state, pause state, version, weather, bandit status and flight phase, wingman status, active effects, and whether the main overlays are mounted.
 Requirements and compatibility
 - GeoFS must be fully loaded before the script starts.
 - A WebGL-capable browser is required.
-- The script relies on GeoFS page objects and the Cesium viewer/API.
-- Run it in the GeoFS page context; an isolated userscript sandbox may not expose the required objects.
-- The userscript metadata matches GeoFS domains including geo-fs.com and geofs.com, with and without subdomains.
-- The script is marked @noframes, so it runs in the top-level page rather than embedded frames.
-The source does not specify a guaranteed GeoFS release range or a tested browser/version matrix.
+- The script uses GeoFS page objects and the Cesium viewer.
+- The userscript must execute in the page context.
+- The script matches the GeoFS domains listed in its userscript metadata.
+Compatibility with specific GeoFS releases, browsers, or other userscripts has not been independently documented. Conflicts with other scripts that modify the same GeoFS objects or overlays are possible.
 Troubleshooting
 The panels or effects do not appear
-- Confirm GeoFS has completely loaded before running the script.
-- Confirm the userscript manager is injecting into the page context.
-- Check that the browser supports WebGL and that GeoFS's Cesium viewer is available.
-- Run geoStrike.diagnostics() in the page console and inspect the returned status.
-The console says GeoStrike is already online
-- The script uses window.__STRIKE as a duplicate-start guard. If it is already set, another copy will not start.
-The gun keeps firing after switching windows
-- The script listens for the browser window's blur event and clears the held-gun state. Refocus the GeoFS page and try again.
-A visual or runtime error is reported
-- Check the browser console for [STRIKE] messages. The HUD diagnostics may also show a visual error.
+- Confirm GeoFS has finished loading.
+- Check that the userscript is enabled and running in page context.
+- Confirm the browser supports WebGL.
+- Run geoStrike.diagnostics() in the page console and check the GeoFS, Cesium, projector, and overlay fields.
+The script says it is already online
+- The script uses a duplicate-start guard (window.__STRIKE). Reload the GeoFS page to start a fresh instance.
+Keyboard controls do not respond
+- Make sure the game page has focus.
+- Click outside text fields and dropdowns before using keyboard controls.
+- Check that another userscript or browser shortcut is not intercepting the key.
+The MFD or HUD is missing
+- Wait for GeoFS and its Cesium viewer to finish initializing, then reload the page if the interface does not mount.
 Resetting
-Use the in-game interface if it provides a reset control, or run:
+Run:
 geoStrike.reset()
-This resets the scenario state and clears active combat entities/effects managed by the script. Reloading GeoFS also ends the current page session.
-Credits
-- Project: GeoStrike — DOGFIGHT
-- Script author metadata: GeoStrike workbench
-- Version: 6.8.0
-Disclaimer
-GeoStrike is an unofficial userscript for use with the GeoFS flight simulator. It is not an official GeoFS feature or product.
+Reloading the GeoFS page also clears the current userscript instance.
+Credits and disclaimer
+Project name: DCS but in GeoFS.
+
+DCS but in GeoFS is an unofficial community userscript for the GeoFS flight simulator. It is not affiliated with or endorsed by GeoFS. All combat systems and effects are simulated in the game.
